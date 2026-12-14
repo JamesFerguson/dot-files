@@ -52,6 +52,18 @@ git-cascade show PAY-1-bottom
 - `--push` pushes each branch to its upstream with `--force-with-lease`, fetches, and checks the
   remote matches. Branches without an upstream are skipped and named.
 
+## Known bugs (not fixed yet)
+
+- **`-C DIR` only works after the subcommand**: `git-cascade commit -C DIR …`, not
+  `git-cascade -C DIR commit …`.
+- **`commit` switches branch before it checks the stack.** If the check then refuses (a
+  stacked branch is checked out in another worktree), you're left on the named branch, not the
+  one you started on. Run `git-cascade show BRANCH` first, and detach any worktree holding a
+  stacked branch (`git -C <worktree> switch --detach`) before `commit`.
+- **The named branch itself checked out in another worktree** fails with git's raw
+  `already used by worktree` error. Run the command from that worktree (`-C <its path>`)
+  instead. The fix: check out nothing in that case, and end on the branch you started on.
+
 ## Files
 
 - `git-cascade`: the tool (Ruby, stdlib only), linked as `~/bin/git-cascade`.
