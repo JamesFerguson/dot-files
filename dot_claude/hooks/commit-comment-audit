@@ -34,9 +34,9 @@ SKIP_PATH = re.compile(
     r"|(^|/)node_modules/"
     r"|(^|/)db/(schema\.rb|structure\.sql)$)"
 )
-# A whole-line comment, or code followed by ` # ` / ` // `. `#{` (Ruby interpolation) and
-# `--flag` (shell continuation lines) don't count.
-COMMENT = re.compile(r"^\s*(#(?![!{])|//|--\s|/\*|\*(\s|/|$)|<!--|=begin|\"\"\"|''')|\s(#|//)\s")
+# A whole-line comment, code followed by ` # ` / ` // `, or an ERB (`<%#`) or HAML (`-#`) one.
+# `#{` (Ruby interpolation) and `--flag` (shell continuation lines) don't count.
+COMMENT = re.compile(r"^\s*(#(?![!{])|//|--\s|/\*|\*(\s|/|$)|<!--|=begin|\"\"\"|'''|-#)|\s(#|//)\s|<%#")
 # Magic comments and linter directives carry no prose to audit.
 DIRECTIVE = re.compile(
     r"#\s*(frozen_string_literal|rubocop:|typed:|encoding|-\*-|shellcheck |noqa|type: ignore)"

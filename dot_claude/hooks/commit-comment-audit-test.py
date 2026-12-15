@@ -53,6 +53,12 @@ class NumberedDiff(unittest.TestCase):
         for line in ["# Settlement runs at 9pm AEST.", "x = 1 # why", "// note", "-- sql why", "/* c */", "<!-- c -->"]:
             self.assertIn(line, cca.numbered_diff(diff_for("app/a.rb", ["x = 1", line])), line)
 
+    def test_keeps_template_comments(self):
+        for path, line in [("app/views/a.html.erb", "<%# Billing address %>"),
+                           ("app/views/a.html.erb", "<div><%# why %></div>"),
+                           ("app/views/a.html.haml", "  -# Billing address")]:
+            self.assertIn(line, cca.numbered_diff(diff_for(path, ["%p x", line])), line)
+
     def test_numbers_added_lines_by_new_file_line(self):
         self.assertIn("    2 +# why", cca.numbered_diff(diff_for("a.rb", ["x = 1", "# why"])))
 
@@ -65,6 +71,8 @@ class NumberedDiff(unittest.TestCase):
             ("Gemfile.lock", ["# c"]),
             ("db/schema.rb", ["# c"]),
             ("a.sh", ["#!/bin/bash"]),
+            ("app/views/a.html.erb", ["<%= x %>", "<% if y %>"]),
+            ("app/views/a.html.haml", ["- if y", "  %p= x"]),
         ]:
             self.assertEqual(cca.numbered_diff(diff_for(path, added)), "", f"{path} {added}")
 
