@@ -49,8 +49,12 @@ home_id=$(cat "$ID_FILE" 2>/dev/null)
 # Seconds since the last keyboard or trackpad event.
 hid_idle() { /usr/sbin/ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print int($NF / 1e9); exit}'; }
 
+# The screen locks the moment it sleeps, so an unlocked screen means someone is there. This also
+# catches an unlock typed within the first few seconds, or done with Touch ID or a Watch.
+screen_unlocked() { ! /usr/sbin/ioreg -n Root -d1 | grep -q '"CGSSessionScreenIsLocked"=Yes'; }
+
 # Input in the first few seconds doesn't count: the wake itself can reset the idle timer.
-until (( $(hid_idle) < $(date +%s) - woke - 5 )); do
+until screen_unlocked || (( $(hid_idle) < $(date +%s) - woke - 5 )); do
   if (( $(date +%s) - woke >= INPUT_WAIT_SECS )); then
     log "no keyboard or trackpad input in ${INPUT_WAIT_SECS}s since the wake, skipping"
     exit 0
